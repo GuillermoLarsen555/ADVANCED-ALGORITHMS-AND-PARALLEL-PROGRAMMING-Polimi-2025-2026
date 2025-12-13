@@ -1,1 +1,215 @@
+# MPI Parallel Molecule Scoring
+
+This project demonstrates how to **parallelize a computational workload using MPI (Message Passing Interface)**.
+The application evaluates a set of chemical molecules, computes a *score* for each molecule in parallel, and finally extracts the **global top 1% best molecules**.
+
+The program is written in **C++** and uses **MPI collective communications** (`MPI_Scatter`, `MPI_Gather`, `MPI_Bcast`) to distribute and collect data among processes.
+
+---
+
+## 1. Overview
+
+The execution flow of the program is:
+
+1. **Initialization**
+
+   * MPI environment is initialized using `MPI_Init_thread`.
+   * Each process obtains its `rank` and the total number of processes.
+
+2. **Data Generation (root only)**
+
+   * Rank 0 generates a vector of `molecule` objects.
+   * Each molecule contains chemical data and a score field.
+
+3. **Data Distribution**
+
+   * The total number of molecules is broadcast to all processes.
+   * Molecules are evenly distributed using `MPI_Scatter`.
+
+4. **Parallel Computation**
+
+   * Each process computes the score of its local subset of molecules.
+
+5. **Reduction Phase**
+
+   * All computed molecules are gathered back to rank 0 using `MPI_Gather`.
+   * Rank 0 selects the global top 1% molecules using `std::partial_sort`.
+
+6. **Output**
+
+   * Only rank 0 prints the final result.
+
+7. **Finalization**
+
+   * MPI resources are released and the program terminates cleanly.
+
+---
+
+## 2. Requirements
+
+* C++17 compatible compiler
+* MPI implementation (e.g. **OpenMPI** or **MPICH**)
+
+Make sure the following commands are available:
+
+```bash
+mpic++
+mpirun
+```
+
+---
+
+## 3. Project Structure
+
+Typical file layout:
+
+```
+.
+├── main.cpp              # MPI program entry point
+├── data.hpp / data.cpp   # Molecule definition and data generation
+├── process.hpp / process.cpp # Scoring function
+├── mpi_error_check.c/.h  # MPI error handling utilities
+└── README.md
+```
+
+---
+
+## 4. Build with CMake
+
+This project is built using **CMake** and an out-of-source build directory (`build/`).
+
+### 4.1 Create the build directory
+
+From the root of the project:
+
+```bash
+mkdir build
+```
+
+### 4.2 Configure the project
+
+Move into the build directory and run CMake:
+
+```bash
+cd build
+cmake ..
+```
+
+This step:
+
+* Detects the MPI compiler (`mpic++`)
+* Generates the build system files (e.g. Makefiles)
+
+⚠️ Make sure your `CMakeLists.txt` uses:
+
+```cmake
+find_package(MPI REQUIRED)
+```
+
+### 4.3 Compile the project
+
+Still inside the `build/` directory:
+
+```bash
+cmake --build .
+```
+
+This will generate the executable (e.g. `main`).
+
+---
+
+## 5. Execution
+
+### 5.1 Run with a single process (reference run)
+
+```bash
+mpirun -np 1 ./main <num_molecules>
+```
+
+Example:
+
+```bash
+mpirun -np 1 ./main 100
+```
+
+This executes the program sequentially and is useful for correctness checks.
+
+---
+
+### 5.2 Run in parallel
+
+```bash
+mpirun -np <num_processes> ./main <num_molecules>
+```
+
+Example with 4 processes:
+
+```bash
+mpirun -np 4 ./main 100
+```
+
+Each process computes the score of a subset of molecules in parallel.
+
+---
+
+## 6. Important Constraints
+
+* The number of molecules **must be divisible by the number of MPI processes**.
+
+Valid example:
+
+```bash
+mpirun -np 4 ./main 400
+```
+
+Invalid example:
+
+```bash
+mpirun -np 3 ./main 100
+```
+
+(Otherwise `MPI_Scatter` will fail or produce incorrect results.)
+
+---
+
+## 7. Expected Output
+
+During execution, each process prints which molecule it scores:
+
+```
+ID 28
+```
+
+At the end:
+
+* Only **rank 0** prints the final top 1% molecules.
+* The output must be identical regardless of the number of processes used.
+
+---
+
+## 8. Parallelization Strategy
+
+* **Data Parallelism**: molecules are split evenly among processes.
+* **Collective Communication**:
+
+  * `MPI_Bcast` → share global problem size
+  * `MPI_Scatter` → distribute molecules
+  * `MPI_Gather` → collect results
+* **Single reduction point**: final sorting is done only on rank 0.
+
+This approach guarantees correctness and scalability while keeping the code simple and readable.
+
+---
+
+## 9. Notes
+
+* The code assumes homogeneous workload per molecule.
+* The program uses explicit type conversions (`static_cast<int>`) to match MPI’s requirement for integer counts.
+* Thread support level `MPI_THREAD_SINGLE` is sufficient and expected for this application.
+
+---
+
+## 10. Author / Context
+
+This project was developed as an educational example for learning **MPI-based parallel programming**, focusing on data distribution, collective operations, and correctness validation.
 
