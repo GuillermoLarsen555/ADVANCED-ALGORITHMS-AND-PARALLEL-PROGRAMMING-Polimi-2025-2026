@@ -6,7 +6,8 @@ The application evaluates a set of chemical molecules, computes a *score* for ea
 The program is written in **C++** and uses **MPI collective communications** (`MPI_Scatter`, `MPI_Gather`, `MPI_Bcast`) to distribute and collect data among processes.
 
 ---
-
+Skeleton is the serial program and skeleton_mod is the paralell program wit MPI
+---
 ## 1. Overview
 
 The execution flow of the program is:
