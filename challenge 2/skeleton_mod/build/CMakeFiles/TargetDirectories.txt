@@ -1,0 +1,3 @@
+C:/Users/guill/Desktop/universidad/advanced paralell algorritm/challenge/2/skeleton_mod/build/CMakeFiles/main.dir
+C:/Users/guill/Desktop/universidad/advanced paralell algorritm/challenge/2/skeleton_mod/build/CMakeFiles/ALL_BUILD.dir
+C:/Users/guill/Desktop/universidad/advanced paralell algorritm/challenge/2/skeleton_mod/build/CMakeFiles/ZERO_CHECK.dir

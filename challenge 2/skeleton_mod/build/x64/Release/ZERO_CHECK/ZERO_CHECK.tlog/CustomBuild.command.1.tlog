@@ -1,0 +1,10 @@
+^C:\USERS\GUILL\DESKTOP\UNIVERSIDAD\ADVANCED PARALELL ALGORRITM\CHALLENGE\2\SKELETON_MOD\BUILD\CMAKEFILES\3A948C9FB81B9686A402C8BAD1C4AD1B\GENERATE.STAMP.RULE
+setlocal
+"C:\Program Files\CMake\bin\cmake.exe" "-SC:/Users/guill/Desktop/universidad/advanced paralell algorritm/challenge/2/skeleton_mod" "-BC:/Users/guill/Desktop/universidad/advanced paralell algorritm/challenge/2/skeleton_mod/build" --check-stamp-list CMakeFiles/generate.stamp.list --vs-solution-file "C:/Users/guill/Desktop/universidad/advanced paralell algorritm/challenge/2/skeleton_mod/build/mpi_demo.slnx"
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd
